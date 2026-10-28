@@ -9,6 +9,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+/**
+ * Modo offline: instalación sin internet (ver offline/README.md).
+ * Se activa definiendo AMAZONIA_OFFLINE en el wp-config.php de esa copia.
+ */
+function amazonia_is_offline() {
+	return defined( 'AMAZONIA_OFFLINE' ) && AMAZONIA_OFFLINE;
+}
+
 // Includes
 require_once get_template_directory() . '/inc/invite-codes.php';
 require_once get_template_directory() . '/inc/community-admin.php';
@@ -170,7 +178,10 @@ function amazonia_theme_scripts() {
 	amazonia_script( 'amazonia-navigation-js', 'assets/js/navigation.js' );
 
 	// Enqueue asset constants (ES module — sets window.AMAZONIA_ASSETS)
-	amazonia_script( 'amazonia-assets-constants', 'assets/js/constants/assets.js' );
+	amazonia_script(
+		'amazonia-assets-constants',
+		amazonia_is_offline() ? 'assets/js/constants/assets.offline.js' : 'assets/js/constants/assets.js'
+	);
 
 	// Enqueue favorites.js
 	amazonia_script( 'amazonia-favorites-js', 'assets/js/favorites.js', array( 'jquery' ) );
@@ -280,7 +291,7 @@ add_action( 'wp_enqueue_scripts', 'amazonia_enqueue_checkout_styles' );
  * Se carga en el footer para parchear L.TileLayer antes de que WCFM cree el mapa.
  */
 function amazonia_enqueue_checkout_map_script() {
-	if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+	if ( ! amazonia_is_offline() && function_exists( 'is_checkout' ) && is_checkout() ) {
 		amazonia_script( 'amazonia-checkout-map', 'assets/js/checkout-map.js' );
 	}
 }
@@ -331,6 +342,9 @@ function amazonia_enqueue_community_profile_styles() {
 	if ( is_singular( 'comunidad' ) || $is_store ) {
 		amazonia_style( 'amazonia-community-profile', 'assets/css/community-profile.css', array( 'amazonia-main-style' ) );
 		amazonia_script( 'amazonia-lightbox', 'assets/js/amz-lightbox.js' );
+		if ( is_singular( 'comunidad' ) ) {
+			wp_enqueue_script( 'wc-add-to-cart' );
+		}
 	}
 }
 add_action( 'wp_enqueue_scripts', 'amazonia_enqueue_community_profile_styles' );
@@ -342,8 +356,8 @@ add_action( 'wp_enqueue_scripts', 'amazonia_enqueue_community_profile_styles' );
  * Reutiliza la libreria Leaflet que WCFM ya trae incluida (sin API key).
  */
 function amazonia_enqueue_store_map_script() {
-	if ( function_exists( 'wcfmmp_is_store_page' ) && wcfmmp_is_store_page() ) {
-		$leaflet_base    = WP_PLUGIN_URL . '/wc-frontend-manager/includes/libs/leaflet/';
+	if ( ! amazonia_is_offline() && function_exists( 'wcfmmp_is_store_page' ) && wcfmmp_is_store_page() ) {
+		$leaflet_base   = WP_PLUGIN_URL . '/wc-frontend-manager/includes/libs/leaflet/';
 		// Leaflet viene empaquetado dentro del plugin WCFM, no es un asset del tema
 		// (no aplica amazonia_asset_ver, que versiona por mtime relativo al tema).
 		// Se usa la versión del propio plugin como cache-bust: cambia si WCFM
