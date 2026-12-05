@@ -1,31 +1,22 @@
 /**
- * checkout-map.js — Mejora el mapa "Lugar de entrega" del checkout (WCFM/Leaflet).
+ * checkout-map.js — Ajusta la capa base del mapa "Lugar de entrega" del
+ * checkout (WCFM/Leaflet).
  *
- * WCFM usa Leaflet con teselas de OpenStreetMap estandar, que se ven planas
- * (p. ej. una zona de bosque queda toda verde). Aqui cambiamos el proveedor de
- * teselas por CARTO Voyager: mismo dato de OSM pero con calles y etiquetas mas
- * legibles y aspecto moderno. Es gratis y NO requiere API key.
+ * WCFM crea la capa de OpenStreetMap sin atribución y con subdominios {s}.
+ * Aquí la dejamos como pide la política de uso de OSM (URL sin subdominios y
+ * atribución visible): https://operations.osmfoundation.org/policies/tiles/
+ * No requiere API key.
  *
  * Se hace parcheando L.TileLayer ANTES de que WCFM cree el mapa (lo crea dentro
  * de un setTimeout de 1000 ms), en vez de editar el plugin, para no perder el
  * cambio en cada actualizacion de WCFM.
- *
- * Para usar SATELITE en su lugar, cambia TILES por la URL de Esri comentada
- * mas abajo (ese proveedor no trae etiquetas de calles).
  */
 ( function () {
-	// Calles con detalle (por defecto):
-	var TILES = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+	var TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 	var OPTS = {
-		maxZoom: 20,
-		subdomains: 'abcd',
-		attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+		maxZoom: 19,
+		attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 	};
-
-	// --- Alternativa SATELITE (Esri World Imagery). Para usarla, comenta las
-	//     dos constantes de arriba y descomenta estas:
-	// var TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-	// var OPTS = { maxZoom: 19, attribution: 'Tiles &copy; Esri' };
 
 	function isPatched() {
 		return !!( window.L && L.TileLayer && L.TileLayer.__amazoniaPatched );
