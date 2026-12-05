@@ -144,7 +144,7 @@ if ( ! is_wp_error( $store_cat_ids ) && ! empty( $store_cat_ids ) ) {
  * Paginación con parámetro propio (?pagina=N): 'paged' / '/page/N/' los
  * interpreta la consulta principal de WordPress, no este catálogo.
  */
-$per_page     = 12;
+$per_page     = 15;
 $current_page = isset( $_GET['pagina'] ) ? max( 1, absint( wp_unslash( $_GET['pagina'] ) ) ) : 1;
 
 $product_args = [
