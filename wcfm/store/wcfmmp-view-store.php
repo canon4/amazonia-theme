@@ -144,7 +144,7 @@ if ( ! is_wp_error( $store_cat_ids ) && ! empty( $store_cat_ids ) ) {
  * Paginación con parámetro propio (?pagina=N): 'paged' / '/page/N/' los
  * interpreta la consulta principal de WordPress, no este catálogo.
  */
-$per_page     = 12;
+$per_page     = 15;
 $current_page = isset( $_GET['pagina'] ) ? max( 1, absint( wp_unslash( $_GET['pagina'] ) ) ) : 1;
 
 $product_args = [
@@ -194,6 +194,23 @@ $product_ids = get_posts( [
 	'numberposts' => -1,
 	'fields'      => 'ids',
 ] );
+
+/*
+ * Cantidad de productos por categoría para los filtros. Cada producto cuenta
+ * también en las categorías padre, igual que el filtro (tax_query con hijos).
+ */
+$cat_products = [];
+if ( $store_cats && $product_ids ) {
+	$object_terms = wp_get_object_terms( $product_ids, 'product_cat', [ 'fields' => 'all_with_object_id' ] );
+	if ( ! is_wp_error( $object_terms ) ) {
+		foreach ( $object_terms as $term ) {
+			$term_ids = array_merge( [ $term->term_id ], get_ancestors( $term->term_id, 'product_cat', 'taxonomy' ) );
+			foreach ( $term_ids as $term_id ) {
+				$cat_products[ $term_id ][ $term->object_id ] = true;
+			}
+		}
+	}
+}
 if ( $product_ids ) {
 	$reviews = get_comments( [
 		'post__in' => $product_ids,
@@ -337,11 +354,19 @@ get_header( 'shop' );
 					<a class="amz-filter" href="<?php echo esc_url( $store_url ); ?>"
 					   <?php echo $active_cat ? '' : 'aria-current="true"'; ?>>
 						<?php esc_html_e( 'Todos', 'amazonia-theme' ); ?>
+						<span class="amz-filter__count">(<?php echo esc_html( number_format_i18n( count( $product_ids ) ) ); ?>)</span>
 					</a>
 					<?php foreach ( $store_cats as $cat ) : ?>
+						<?php
+						$cat_count = isset( $cat_products[ $cat->term_id ] ) ? count( $cat_products[ $cat->term_id ] ) : 0;
+						if ( ! $cat_count && $active_cat !== $cat->slug ) {
+							continue;
+						}
+						?>
 						<a class="amz-filter" href="<?php echo esc_url( add_query_arg( 'product_cat', $cat->slug, $store_url ) ); ?>"
 						   <?php echo ( $active_cat === $cat->slug ) ? 'aria-current="true"' : ''; ?>>
 							<?php echo esc_html( $cat->name ); ?>
+							<span class="amz-filter__count">(<?php echo esc_html( number_format_i18n( $cat_count ) ); ?>)</span>
 						</a>
 					<?php endforeach; ?>
 				</div>
@@ -349,7 +374,7 @@ get_header( 'shop' );
 		</div>
 
 		<?php if ( $vendor_products->have_posts() ) : ?>
-			<div class="amz-products">
+			<div class="amz-products amz-products--paged">
 				<?php
 				while ( $vendor_products->have_posts() ) :
 					$vendor_products->the_post();
@@ -392,8 +417,19 @@ get_header( 'shop' );
 			</div>
 
 			<?php if ( $total_pages > 1 ) : ?>
-				<nav class="amz-pagination" aria-label="<?php esc_attr_e( 'Páginas del catálogo', 'amazonia-theme' ); ?>">
-					<p class="amz-pagination__count">
+				<?php
+				// store-catalog.js usa estos datos para el botón "Ver más"; sin JS quedan los enlaces numerados.
+				$next_url = $current_page < $total_pages ? add_query_arg( 'pagina', $current_page + 1, $catalog_url ) : '';
+				?>
+				<nav class="amz-pagination" aria-label="<?php esc_attr_e( 'Páginas del catálogo', 'amazonia-theme' ); ?>"
+					data-page="<?php echo esc_attr( $current_page ); ?>"
+					data-next="<?php echo esc_url( $next_url ); ?>"
+					data-total="<?php echo esc_attr( $total_products ); ?>"
+					data-more="<?php esc_attr_e( 'Ver más productos', 'amazonia-theme' ); ?>"
+					data-loading="<?php esc_attr_e( 'Cargando…', 'amazonia-theme' ); ?>"
+					<?php /* translators: 1: productos visibles, 2: total */ ?>
+					data-shown="<?php esc_attr_e( 'Mostrando %1$s de %2$s productos', 'amazonia-theme' ); ?>">
+					<p class="amz-pagination__count" aria-live="polite">
 						<?php
 						printf(
 							/* translators: 1: primer producto mostrado, 2: último, 3: total */

@@ -333,6 +333,9 @@ function amazonia_enqueue_community_profile_styles() {
 	if ( is_singular( 'comunidad' ) || $is_store ) {
 		amazonia_style( 'amazonia-community-profile', 'assets/css/community-profile.css', array( 'amazonia-main-style' ) );
 		amazonia_script( 'amazonia-lightbox', 'assets/js/amz-lightbox.js' );
+		if ( $is_store ) {
+			amazonia_script( 'amazonia-store-catalog', 'assets/js/store-catalog.js' );
+		}
 		if ( is_singular( 'comunidad' ) ) {
 			wp_enqueue_script( 'wc-add-to-cart' );
 		}
