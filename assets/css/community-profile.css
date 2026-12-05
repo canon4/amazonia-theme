@@ -410,6 +410,12 @@
 .amz-sticky-cta[hidden] { display: none; }
 @media (min-width: 768px) { .amz-sticky-cta { display: none; } }
 
+/* Catálogo paginado (12 por página): 4, 3 o 2 columnas dividen 12, así las
+   páginas completas no dejan huecos. Con auto-fill salían 5 y sobraban 2. */
+.amz-products--paged { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1024px) { .amz-products--paged { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .amz-products--paged { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+
 @media (max-width: 1024px) { .amz-products--featured { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 767px) {
   .amz-products--featured { grid-template-columns: repeat(2, 1fr); gap: 12px; }

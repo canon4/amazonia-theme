@@ -349,7 +349,7 @@ get_header( 'shop' );
 		</div>
 
 		<?php if ( $vendor_products->have_posts() ) : ?>
-			<div class="amz-products">
+			<div class="amz-products amz-products--paged">
 				<?php
 				while ( $vendor_products->have_posts() ) :
 					$vendor_products->the_post();
