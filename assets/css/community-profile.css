@@ -261,6 +261,12 @@
 .amz-pagination a.page-numbers:hover { color: var(--amz-text); border-color: var(--amz-primary); }
 .amz-pagination .page-numbers.current { background: var(--amz-primary); color: #04210d; border-color: transparent; }
 .amz-pagination .page-numbers.dots { border-color: transparent; }
+.amz-pagination__links[hidden] { display: none; }
+.amz-loadmore { cursor: pointer; padding: 11px 26px; border-radius: 9999px; border: 1px solid var(--amz-primary);
+  background: transparent; color: var(--amz-text); font: 700 14px 'Work Sans', sans-serif; }
+.amz-loadmore:hover { background: var(--amz-primary); color: #04210d; }
+.amz-loadmore:disabled { cursor: wait; opacity: .6; }
+.amz-filter__count { opacity: .7; font-weight: 500; }
 
 /* ── Políticas (acordeón) ─────────────────────────────────────────── */
 .amz-policies { display: flex; flex-direction: column; gap: 12px; }
