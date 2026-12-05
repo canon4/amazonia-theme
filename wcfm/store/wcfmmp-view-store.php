@@ -140,13 +140,21 @@ if ( ! is_wp_error( $store_cat_ids ) && ! empty( $store_cat_ids ) ) {
 	}
 }
 
+/*
+ * Paginación con parámetro propio (?pagina=N): 'paged' / '/page/N/' los
+ * interpreta la consulta principal de WordPress, no este catálogo.
+ */
+$per_page     = 12;
+$current_page = isset( $_GET['pagina'] ) ? max( 1, absint( wp_unslash( $_GET['pagina'] ) ) ) : 1;
+
 $product_args = [
 	'post_type'      => 'product',
 	'post_status'    => 'publish',
 	'author'         => $vendor_id,
-	'posts_per_page' => 12,
-	'orderby'        => 'date',
-	'order'          => 'DESC',
+	'posts_per_page' => $per_page,
+	'paged'          => $current_page,
+	// El ID desempata productos con la misma fecha: sin él pueden repetirse entre páginas.
+	'orderby'        => [ 'date' => 'DESC', 'ID' => 'DESC' ],
 ];
 if ( $active_cat ) {
 	$product_args['tax_query'] = [
@@ -154,6 +162,17 @@ if ( $active_cat ) {
 	];
 }
 $vendor_products = new WP_Query( $product_args );
+
+// Una página que ya no existe (enlace viejo, ?pagina=99) vuelve a la primera.
+if ( $current_page > 1 && ! $vendor_products->have_posts() ) {
+	$current_page          = 1;
+	$product_args['paged'] = 1;
+	$vendor_products       = new WP_Query( $product_args );
+}
+
+$total_products = (int) $vendor_products->found_posts;
+$total_pages    = (int) $vendor_products->max_num_pages;
+$catalog_url    = $active_cat ? add_query_arg( 'product_cat', $active_cat, $store_url ) : $store_url;
 
 /* ---------------------------------------------------------------------------
  * Políticas de envío / devoluciones (solo las que tengan texto)
@@ -307,7 +326,7 @@ get_header( 'shop' );
 	<?php endif; ?>
 
 	<!-- ── Catálogo ──────────────────────────────────────────────── -->
-	<section class="amz-shell amz-section">
+	<section id="catalogo" class="amz-shell amz-section">
 		<div class="amz-catalog-head">
 			<div class="amz-h2row" style="margin-bottom:0">
 				<h2 class="amz-h2"><?php esc_html_e( 'Catálogo', 'amazonia-theme' ); ?></h2>
@@ -371,6 +390,40 @@ get_header( 'shop' );
 				wp_reset_postdata();
 				?>
 			</div>
+
+			<?php if ( $total_pages > 1 ) : ?>
+				<nav class="amz-pagination" aria-label="<?php esc_attr_e( 'Páginas del catálogo', 'amazonia-theme' ); ?>">
+					<p class="amz-pagination__count">
+						<?php
+						printf(
+							/* translators: 1: primer producto mostrado, 2: último, 3: total */
+							esc_html__( 'Mostrando %1$s–%2$s de %3$s productos', 'amazonia-theme' ),
+							esc_html( number_format_i18n( ( $current_page - 1 ) * $per_page + 1 ) ),
+							esc_html( number_format_i18n( min( $current_page * $per_page, $total_products ) ) ),
+							esc_html( number_format_i18n( $total_products ) )
+						);
+						?>
+					</p>
+					<div class="amz-pagination__links">
+						<?php
+						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- paginate_links() escapa las URL.
+						echo paginate_links(
+								[
+									'base'         => $catalog_url . '%_%',
+									'format'       => ( $active_cat || false !== strpos( $store_url, '?' ) ? '&' : '?' ) . 'pagina=%#%',
+									'current'      => $current_page,
+									'total'        => $total_pages,
+									'add_args'     => false,
+									'add_fragment' => '#catalogo',
+									'mid_size'     => 1,
+									'prev_text'    => __( '← Anterior', 'amazonia-theme' ),
+									'next_text'    => __( 'Siguiente →', 'amazonia-theme' ),
+								]
+						);
+						?>
+					</div>
+				</nav>
+			<?php endif; ?>
 		<?php else : ?>
 			<div class="amz-empty--dashed">
 				<div class="amz-empty__ico"><span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span></div>

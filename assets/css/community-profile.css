@@ -251,6 +251,17 @@
 .amz-product__rate { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; color: var(--amz-text-muted); }
 .amz-product__rate .material-symbols-outlined { font-size: 14px; color: var(--amz-star); font-variation-settings: 'FILL' 1; }
 
+#catalogo { scroll-margin-top: 96px; }
+.amz-pagination { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 28px; }
+.amz-pagination__count { margin: 0; font-size: 13px; color: var(--amz-text-muted); }
+.amz-pagination__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.amz-pagination .page-numbers { display: inline-flex; align-items: center; justify-content: center;
+  min-width: 40px; height: 40px; padding: 0 14px; border: 1px solid var(--amz-border); border-radius: 9999px;
+  font-size: 13px; font-weight: 600; text-decoration: none; color: var(--amz-text-muted); transition: .15s; }
+.amz-pagination a.page-numbers:hover { color: var(--amz-text); border-color: var(--amz-primary); }
+.amz-pagination .page-numbers.current { background: var(--amz-primary); color: #04210d; border-color: transparent; }
+.amz-pagination .page-numbers.dots { border-color: transparent; }
+
 /* ── Políticas (acordeón) ─────────────────────────────────────────── */
 .amz-policies { display: flex; flex-direction: column; gap: 12px; }
 .amz-policy { background: var(--amz-surface); border: 1px solid var(--amz-border); border-radius: 16px;
