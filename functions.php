@@ -276,8 +276,8 @@ function amazonia_enqueue_checkout_styles() {
 add_action( 'wp_enqueue_scripts', 'amazonia_enqueue_checkout_styles' );
 
 /**
- * Mejora el mapa "Lugar de entrega" del checkout (WCFM/Leaflet): reemplaza las
- * teselas planas de OpenStreetMap por CARTO Voyager (mas detalle, sin API key).
+ * Mapa "Lugar de entrega" del checkout (WCFM/Leaflet): ajusta la capa de
+ * OpenStreetMap (URL canonica y atribucion, sin API key).
  * Se carga en el footer para parchear L.TileLayer antes de que WCFM cree el mapa.
  */
 function amazonia_enqueue_checkout_map_script() {
