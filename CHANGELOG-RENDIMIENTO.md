@@ -207,6 +207,6 @@ wp media regenerate --yes
 ```
 
 ### Stage 5 (opcional — siguiente ciclo)
-- [ ] Conversión a WebP (plugin `WebP Express` o filtro en `functions.php`)
+- [x] Conversión a WebP de las subidas nuevas (filtro `wp_handle_upload` en `inc/webp-uploads.php`; la biblioteca existente no se convierte)
 - [ ] Performance budget en `performance/config.js` con umbrales de CI/CD
 - [ ] GitHub Actions: correr `01-static-audit.js` en cada PR y fallar si hay regresiones

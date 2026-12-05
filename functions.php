@@ -18,6 +18,7 @@ require_once get_template_directory() . '/inc/vendor-shipping-defaults.php';
 require_once get_template_directory() . '/inc/vendor-whatsapp.php';
 require_once get_template_directory() . '/inc/store-gallery.php';
 require_once get_template_directory() . '/inc/site-content.php';
+require_once get_template_directory() . '/inc/webp-uploads.php';
 
 /**
  * Theme Setup
