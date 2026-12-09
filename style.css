@@ -57,3 +57,11 @@ ul.products li.product a img {
   margin: 0 !important;
   padding: 0 !important;
 }
+
+/* Mapas Leaflet (tienda, taller, checkout): sus capas usan z-index 200-1000 y
+   tapaban el header fijo (z-50). z-index: 0 las encierra dentro del mapa; con -1
+   el mapa quedaria detras de la pagina y no se podria usar. */
+.leaflet-container {
+  position: relative;
+  z-index: 0;
+}
