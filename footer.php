@@ -106,6 +106,11 @@
                         &copy; <?php echo date('Y'); ?> <strong class="text-[#a7f3d0]"><?php bloginfo('name'); ?></strong> &mdash; <?php echo esc_html( amazonia_content( 'footer_copy' ) ); ?>
                     </p>
 
+                    <p class="m-0 text-[0.75rem] text-[#6ee7b7]">
+                        <?php esc_html_e( 'Elaborado por:', 'amazonia-theme' ); ?>
+                        <a href="https://github.com/canon4" target="_blank" rel="noopener noreferrer" class="text-[#a7f3d0] font-semibold" style="text-decoration:underline;text-underline-offset:2px;">Diego Cañon Perez</a>
+                    </p>
+
                     <div class="flex items-center gap-2">
                         <div class="w-1.5 h-1.5 bg-[#4ade80] rounded-full shadow-[0_0_6px_rgba(74,222,128,0.8)] animate-[footerPulse_2s_infinite]"></div>
                         <span class="text-[0.7rem] text-[#86efac] tracking-wider"><?php echo esc_html( amazonia_content( 'footer_made_with' ) ); ?></span>
